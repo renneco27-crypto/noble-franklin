@@ -21,6 +21,7 @@
       padding: 0;
     }
     :root {
+      interpolate-size: allow-keywords;
       --page: #eef0f3;
       --ink: #1e1e1e;
       --muted: #667085;
@@ -247,38 +248,98 @@
       border-radius: 8px;
       transition: background 0.2s ease;
     }
+    .lang-btn svg { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .lang-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .lang-btn.pressed { transform: scale(0.965); }
     .lang-btn:hover {
       background: rgba(255, 255, 255, 0.1);
     }
     .lang-dropdown {
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
       position: absolute;
       top: calc(100% + 8px);
       right: 0;
-      min-width: 144px;
+      min-width: 164px;
       background: #ffffff;
       color: var(--ink);
-      border-radius: 12px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
-      padding: 6px;
+      border: 1px solid #d5dae2;
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(16, 24, 40, 0.18);
+      padding: 0;
+      overflow: hidden;
       z-index: 40;
+      display: none;
+      opacity: 0;
+      height: 0;
+      transform: translate3d(0, -6px, 0) scale(0.96);
+      transform-origin: top right;
+      transition:
+        display 360ms,
+        opacity 240ms var(--spring),
+        height 420ms var(--spring),
+        transform 420ms var(--spring),
+        filter 220ms ease;
+      transition-behavior: allow-discrete;
+    }
+    .lang-dropdown.motion-blur { filter: url(#svg-motion-blur); }
+    .lang-dropdown.is-open {
+      display: block;
+      opacity: 1;
+      height: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    @starting-style {
+      .lang-dropdown.is-open {
+        opacity: 0;
+        height: 0;
+        transform: translate3d(0, -6px, 0) scale(0.96);
+      }
     }
     .lang-option {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       width: 100%;
       text-align: left;
-      padding: 8px 12px;
+      padding: 10px 14px;
       border: none;
+      border-bottom: 1px solid #eef1f5;
       background: transparent;
-      border-radius: 8px;
+      border-radius: 0;
       font-size: 13px;
       font-weight: 500;
       color: var(--ink);
       cursor: pointer;
+      opacity: 0;
+      transform: translate3d(0, -10px, 0);
+      filter: blur(3px);
+      transition:
+        opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        filter 240ms ease,
+        background-color 160ms ease;
+    }
+    .lang-option:last-child { border-bottom: 0; }
+    .lang-dropdown.is-open .lang-option {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      filter: blur(0px);
+      transition-delay: calc(var(--i, 0) * 60ms);
     }
     .lang-option:hover,
     .lang-option.selected {
       background: #eef1f5;
       font-weight: 600;
+    }
+    .lang-option.selected::after {
+      content: '\2713';
+      font-size: 12px;
+      font-weight: 700;
+      color: #101828;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lang-dropdown, .lang-option, .lang-btn svg { transition: none !important; filter: none !important; }
     }
 
     /* Gradual Bottom-to-Top White-Fill Start Free Trial Button */
@@ -883,7 +944,238 @@
     .bar-links { display: flex; gap: clamp(12px, 1.8vw, 24px); list-style: none; font-size: 13.5px; font-weight: 500; color: #475467; }
     .bar-links a:hover { color: #101828; }
     .bar-actions { display: flex; align-items: center; gap: 8px; }
-    .bar-lang { border: 0; background: transparent; font-size: 13px; font-weight: 600; color: #344054; cursor: pointer; }
+    .bar-lang {
+      border: 0; background: transparent; font-size: 13px; font-weight: 600; color: #344054; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 9999px;
+      transition: background-color 180ms ease;
+    }
+    .bar-lang:hover { background: #f2f4f7; }
+    .bar-lang, .bar-lang::picker(select) { appearance: base-select; }
+    .bar-lang::picker-icon { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .bar-lang:open::picker-icon { transform: rotate(180deg); }
+    .bar-lang::picker(select) {
+      background: #ffffff;
+      color: #101828;
+      border: 1px solid #d5dae2;
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(16, 24, 40, 0.16);
+      padding: 0;
+      margin-top: 8px;
+      min-width: 148px;
+      scrollbar-width: none;
+      opacity: 0;
+      height: 0;
+      transition:
+        display 360ms,
+        overlay 360ms,
+        opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        height 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition-behavior: allow-discrete;
+    }
+    .bar-lang::picker(select)::-webkit-scrollbar,
+    .lang-dropdown::-webkit-scrollbar { display: none; }
+    .bar-lang:open::picker(select) { opacity: 1; height: auto; }
+    @starting-style {
+      .bar-lang:open::picker(select) { opacity: 0; height: 0; }
+    }
+    .bar-lang option {
+      padding: 10px 14px;
+      border-bottom: 1px solid #eef1f5;
+      font-size: 13px;
+      font-weight: 500;
+      color: #101828;
+      background: #ffffff;
+      opacity: 0;
+      transform: translate3d(0, -8px, 0);
+      transition:
+        opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 150ms ease;
+    }
+    .bar-lang option:last-child { border-bottom: 0; }
+    .bar-lang:open option {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition-delay: calc(var(--i, 0) * 60ms);
+    }
+    .bar-lang option:checked {
+      font-weight: 700;
+      background: #eef1f5;
+      color: #101828;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bar-lang::picker(select), .bar-lang::picker-icon, .bar-lang option { transition: none !important; }
+    }
+    /* =========================================================================
+       OPENING BLACK INTRO: 1->2->3 Logo -> Word -> Centered Blue Progress Bar
+       ========================================================================= */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity;
+    }
+    .intro-overlay.is-done {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .intro-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .intro-lockup {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      transition:
+        transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        filter 220ms ease;
+      will-change: transform, opacity, filter;
+    }
+    .intro-lockup.is-merging {
+      filter: url(#svg-motion-blur);
+      transform: scaleX(0.05) scaleY(0.08);
+      opacity: 0;
+    }
+    .intro-bar-track {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate3d(-50%, -50%, 0);
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #0a66ff;
+      box-shadow: 0 0 14px rgba(10, 102, 255, 0.85);
+      overflow: hidden;
+      opacity: 0;
+      transition:
+        width 520ms cubic-bezier(0.22, 1, 0.36, 1),
+        height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 280ms ease,
+        box-shadow 280ms ease,
+        opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        filter 220ms ease;
+      will-change: width, height, opacity, filter;
+    }
+    .intro-bar-track.is-point {
+      opacity: 1;
+    }
+    .intro-bar-track.is-expanded {
+      width: min(340px, 72vw);
+      height: 3.5px;
+      background: rgba(255, 255, 255, 0.16);
+      box-shadow: none;
+      opacity: 1;
+    }
+    .intro-bar-track.is-shrinking {
+      width: 0px;
+      height: 3.5px;
+      opacity: 0;
+    }
+    .intro-bar-track.motion-blur {
+      filter: url(#svg-motion-blur);
+    }
+    .intro-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: #0a66ff;
+      box-shadow: 0 0 12px rgba(10, 102, 255, 0.7);
+      border-radius: inherit;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .intro-bar-fill.is-full {
+      transform: scaleX(1);
+    }
+    .intro-logo-box {
+      position: relative;
+      z-index: 2;
+      width: 88px;
+      height: 82px;
+      flex: 0 0 88px;
+      background: #000000;
+    }
+    .intro-part {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      opacity: 0;
+      will-change: clip-path, opacity;
+    }
+    .intro-part.p1 {
+      clip-path: inset(100% 0 0 0);
+      animation: introReveal1 360ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+    }
+    .intro-part.p2 {
+      clip-path: inset(0 0 100% 0);
+      animation: introReveal2 340ms cubic-bezier(0.22, 1, 0.36, 1) 380ms forwards;
+    }
+    .intro-part.p3-svg {
+      opacity: 1;
+      clip-path: none;
+    }
+    .intro-p3-path {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 68;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 360;
+      stroke-dashoffset: 360;
+      animation: introDrawP3 520ms cubic-bezier(0.22, 1, 0.36, 1) 660ms forwards;
+    }
+    @keyframes introDrawP3 {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes introReveal1 {
+      0% { clip-path: inset(100% 0 0 0); opacity: 1; }
+      100% { clip-path: inset(0 0 0 0); opacity: 1; }
+    }
+    @keyframes introReveal2 {
+      0% { clip-path: inset(0 0 100% 0); opacity: 1; }
+      100% { clip-path: inset(0 0 0 0); opacity: 1; }
+    }
+    .intro-word-mask {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      padding-right: 4px;
+    }
+    .intro-word {
+      display: inline-block;
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      transform: translate3d(-108%, 0, 0);
+      filter: blur(4px);
+      opacity: 0;
+      animation: introWordSlide 480ms cubic-bezier(0.22, 1, 0.36, 1) 1080ms forwards;
+    }
+    @keyframes introWordSlide {
+      0% { transform: translate3d(-108%, 0, 0); filter: blur(4px); opacity: 0; }
+      55% { filter: blur(1.5px); opacity: 1; }
+      100% { transform: translate3d(0, 0, 0); filter: blur(0px); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .intro-overlay { display: none !important; }
+    }
     .bar-search, .bar-trial {
       height: 40px; border-radius: 9999px; cursor: pointer; font-size: 13px; font-weight: 600; white-space: nowrap;
     }
@@ -1204,9 +1496,10 @@
       gap: 14px;
     }
     .pkg-icon {
-      width: 34px;
+      width: 36px;
       height: 34px;
-      color: #e4e4e7;
+      object-fit: contain;
+      display: block;
     }
     .pkg-title-row {
       display: flex;
@@ -1354,6 +1647,31 @@
   </style>
 </head>
 <body>
+  <div class="intro-overlay" id="introOverlay" aria-hidden="true">
+    <div class="intro-stage">
+      <div class="intro-lockup" id="introLockup">
+        <div class="intro-logo-box">
+          <img class="intro-part p1" id="introPart1" alt="" />
+          <img class="intro-part p2" id="introPart2" alt="" />
+          <svg class="intro-part p3-svg" viewBox="0 0 240 224" aria-hidden="true">
+            <defs>
+              <mask id="introPart3Mask">
+                <rect width="240" height="224" fill="#000" />
+                <path class="intro-p3-path" d="M 188 186 L 76 198 Q 44 198 62 162 L 122 82" />
+              </mask>
+            </defs>
+            <image id="introPart3" href="" x="0" y="0" width="240" height="224" preserveAspectRatio="xMidYMid meet" mask="url(#introPart3Mask)" />
+          </svg>
+        </div>
+        <div class="intro-word-mask">
+          <span class="intro-word">AlphaLex</span>
+        </div>
+      </div>
+      <div class="intro-bar-track" id="introBarTrack">
+        <div class="intro-bar-fill" id="introBarFill"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- =========================================================================
        ABOVE-THE-FOLD STAGE (SECTIONS 1, 2 & 3)
@@ -1401,10 +1719,10 @@
                     <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </button>
-                <div class="lang-dropdown hidden" id="langDropdown">
-                  <button type="button" class="lang-option selected" data-lang="EN">EN — English</button>
-                  <button type="button" class="lang-option" data-lang="FIL">FIL — Filipino</button>
-                  <button type="button" class="lang-option" data-lang="CEB">CEB — Cebuano</button>
+                <div class="lang-dropdown" id="langDropdown" role="menu">
+                  <button type="button" class="lang-option selected" data-lang="EN" style="--i:0">EN &mdash; English</button>
+                  <button type="button" class="lang-option" data-lang="FIL" style="--i:1">FIL &mdash; Filipino</button>
+                  <button type="button" class="lang-option" data-lang="CEB" style="--i:2">CEB &mdash; Cebuano</button>
                 </div>
               </div>
 
@@ -1487,7 +1805,7 @@
             <li><a href="#about">About</a></li>
           </ul>
           <div class="bar-actions">
-            <select class="bar-lang" id="barLang" aria-label="Language"><option>EN</option><option>FIL</option><option>CEB</option></select>
+            <select class="bar-lang" id="barLang" name="language" aria-label="Language"><option value="EN" style="--i:0">EN</option><option value="FIL" style="--i:1">FIL</option><option value="CEB" style="--i:2">CEB</option></select>
             <span class="bar-search-slot" id="barSearchSlot" aria-hidden="true"></span>
             <button type="button" class="bar-trial" id="barTrial">Start Free Trial</button>
           </div>
@@ -1683,7 +2001,7 @@
         <!-- SILVER -->
         <article class="pkg-card">
           <header class="pkg-header">
-            <svg class="pkg-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="16" cy="10" r="4"/><path d="M16 14v12M16 20h6v-3M16 23h-6"/></svg>
+            <img class="pkg-icon" id="pkgLogoSilver" alt="" aria-hidden="true" />
             <div class="pkg-title-row">
               <h3>Silver</h3>
               <span class="pkg-badge">Save &#8369;1,000</span>
@@ -1713,7 +2031,7 @@
         <!-- GOLD -->
         <article class="pkg-card">
           <header class="pkg-header">
-            <svg class="pkg-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="16" cy="9" r="3.5"/><circle cx="9" cy="14" r="2.5"/><circle cx="23" cy="14" r="2.5"/><path d="M16 12.5v14M16 19l-5-3M16 19l5-3M16 23h-5M16 23h5"/></svg>
+            <img class="pkg-icon" id="pkgLogoGold" alt="" aria-hidden="true" />
             <div class="pkg-title-row">
               <h3>Gold</h3>
               <span class="pkg-badge">Save &#8369;1,000</span>
@@ -1740,7 +2058,7 @@
         <!-- PLATINUM -->
         <article class="pkg-card is-featured">
           <header class="pkg-header">
-            <svg class="pkg-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="16" cy="8" r="3"/><circle cx="8" cy="13" r="2.5"/><circle cx="24" cy="13" r="2.5"/><circle cx="11" cy="21" r="2"/><circle cx="21" cy="21" r="2"/><path d="M16 11v16M16 16l-6-2M16 16l6-2M16 22l-4-1M16 22l4-1"/></svg>
+            <img class="pkg-icon" id="pkgLogoPlatinum" alt="" aria-hidden="true" />
             <div class="pkg-title-row">
               <h3>Platinum</h3>
               <span class="pkg-badge">&#9733; Best Seller</span>
@@ -1819,6 +2137,156 @@
       'use strict';
 
       /* -----------------------------------------------------------------------
+         0. OPENING BLACK INTRO + PIXEL-PERFECT 3-PIECE LOGO SEGMENTATION
+         ----------------------------------------------------------------------- */
+      (function () {
+        const overlay = document.getElementById('introOverlay');
+        const lockup = document.getElementById('introLockup');
+        const barTrack = document.getElementById('introBarTrack');
+        const barFill = document.getElementById('introBarFill');
+        const srcImg = document.querySelector('.bar-logo img');
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function buildLogoParts(imgEl) {
+          const w = imgEl.naturalWidth || 240, h = imgEl.naturalHeight || 224;
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          const ctx = cv.getContext('2d');
+          ctx.drawImage(imgEl, 0, 0, w, h);
+          const src = ctx.getImageData(0, 0, w, h).data;
+          const total = w * h;
+          const labels = new Int16Array(total);
+          const q = new Int32Array(total);
+          const comps = [];
+          let cid = 0;
+
+          for (let i = 0; i < total; i++) {
+            if (src[i * 4 + 3] <= 12 || labels[i]) continue;
+            cid++;
+            let head = 0, tail = 0, sx = 0, sy = 0;
+            q[tail++] = i;
+            labels[i] = cid;
+            while (head < tail) {
+              const idx = q[head++];
+              const x = idx % w, y = (idx - x) / w;
+              sx += x; sy += y;
+              if (x + 1 < w && !labels[idx + 1] && src[(idx + 1) * 4 + 3] > 12) { labels[idx + 1] = cid; q[tail++] = idx + 1; }
+              if (x > 0 && !labels[idx - 1] && src[(idx - 1) * 4 + 3] > 12) { labels[idx - 1] = cid; q[tail++] = idx - 1; }
+              if (y + 1 < h && !labels[idx + w] && src[(idx + w) * 4 + 3] > 12) { labels[idx + w] = cid; q[tail++] = idx + w; }
+              if (y > 0 && !labels[idx - w] && src[(idx - w) * 4 + 3] > 12) { labels[idx - w] = cid; q[tail++] = idx - w; }
+            }
+            if (tail > 80) comps.push({ id: cid, cx: sx / tail, cy: sy / tail });
+          }
+
+          /* Map the 3 exact islands: 1 = leftmost/top, 2 = rightmost, 3 = bottommost */
+          const p3 = comps.slice().sort(function (a, b) { return b.cy - a.cy; })[0];
+          const rest = comps.filter(function (c) { return c !== p3; }).sort(function (a, b) { return a.cx - b.cx; });
+          const idMap = {};
+          if (rest[0]) idMap[rest[0].id] = 1;
+          if (rest[1]) idMap[rest[1].id] = 2;
+          if (p3) idMap[p3.id] = 3;
+
+          const partOf = new Uint8Array(total);
+          for (let i = 0; i < total; i++) partOf[i] = idMap[labels[i]] || 0;
+          /* Assign soft anti-aliased edge pixels (alpha 1..12) to their nearest piece */
+          for (let pass = 0; pass < 2; pass++) {
+            const copy = partOf.slice();
+            for (let y = 1; y < h - 1; y++) {
+              for (let x = 1; x < w - 1; x++) {
+                const idx = y * w + x;
+                if (copy[idx] || src[idx * 4 + 3] === 0) continue;
+                partOf[idx] = copy[idx - 1] || copy[idx + 1] || copy[idx - w] || copy[idx + w] || 0;
+              }
+            }
+          }
+
+          function makeColorPart(partNum) {
+            const out = ctx.createImageData(w, h);
+            const d = out.data;
+            for (let i = 0; i < total; i++) {
+              if (partOf[i] === partNum) {
+                const o = i * 4;
+                d[o] = src[o]; d[o + 1] = src[o + 1]; d[o + 2] = src[o + 2]; d[o + 3] = src[o + 3];
+              }
+            }
+            ctx.putImageData(out, 0, 0);
+            return cv.toDataURL('image/png');
+          }
+
+          function makePackageIcon(activeCount) {
+            const out = ctx.createImageData(w, h);
+            const d = out.data;
+            for (let i = 0; i < total; i++) {
+              const p = partOf[i];
+              if (!p) continue;
+              const o = i * 4;
+              const a = src[o + 3];
+              if (p <= activeCount) {
+                d[o] = 255; d[o + 1] = 255; d[o + 2] = 255; d[o + 3] = a;
+              } else {
+                d[o] = 113; d[o + 1] = 113; d[o + 2] = 122; d[o + 3] = Math.round(a * 0.35);
+              }
+            }
+            ctx.putImageData(out, 0, 0);
+            return cv.toDataURL('image/png');
+          }
+
+          const ip1 = document.getElementById('introPart1');
+          const ip2 = document.getElementById('introPart2');
+          const ip3 = document.getElementById('introPart3');
+          if (ip1) ip1.src = makeColorPart(1);
+          if (ip2) ip2.src = makeColorPart(2);
+          if (ip3) ip3.setAttribute('href', makeColorPart(3));
+
+          const ps = document.getElementById('pkgLogoSilver');
+          const pg = document.getElementById('pkgLogoGold');
+          const pp = document.getElementById('pkgLogoPlatinum');
+          if (ps) ps.src = makePackageIcon(1);
+          if (pg) pg.src = makePackageIcon(2);
+          if (pp) pp.src = makePackageIcon(3);
+        }
+
+        if (srcImg) {
+          const loader = new Image();
+          loader.onload = function () { buildLogoParts(loader); };
+          loader.src = srcImg.src;
+        }
+
+        if (reduce || !overlay || !lockup || !barTrack || !barFill) {
+          if (overlay) overlay.remove();
+          return;
+        }
+
+        /* 1. Merge logo + word inward into a single glowing blue center point */
+        setTimeout(function () {
+          lockup.classList.add('is-merging');
+          barTrack.classList.add('is-point');
+        }, 1620);
+
+        /* 2. Expand progress bar outward from that single point with motion blur */
+        setTimeout(function () {
+          barTrack.classList.add('motion-blur', 'is-expanded');
+          setTimeout(function () { barTrack.classList.remove('motion-blur'); }, 220);
+        }, 1960);
+
+        /* 3. Fill blue progress bar 0 -> 100% */
+        setTimeout(function () {
+          barFill.classList.add('is-full');
+        }, 2280);
+
+        /* 4. Shrink progress bar back to a point with motion blur & fade black screen */
+        setTimeout(function () {
+          barTrack.classList.add('motion-blur', 'is-shrinking');
+          barTrack.classList.remove('is-expanded', 'is-point');
+          setTimeout(function () { overlay.classList.add('is-done'); }, 240);
+        }, 2880);
+
+        setTimeout(function () {
+          overlay.remove();
+        }, 3520);
+      })();
+
+      /* -----------------------------------------------------------------------
          1. REPLACEABLE LOGO & LIVE HERO BACKGROUND UPLOAD
          ----------------------------------------------------------------------- */
       const logoIconWrap = document.getElementById('logoIconWrap');
@@ -1857,24 +2325,32 @@
       });
 
       /* -----------------------------------------------------------------------
-         2. LANGUAGE SELECTOR
+         2. LANGUAGE SELECTOR (spring + card-flush staggered slips)
          ----------------------------------------------------------------------- */
       const langWrapper = document.getElementById('langWrapper');
       const langBtn = document.getElementById('langBtn');
       const langDropdown = document.getElementById('langDropdown');
       const currentLang = document.getElementById('currentLang');
+      let langBlurTimer = null;
+      function setLangOpen(open) {
+        langDropdown.classList.add('motion-blur');
+        clearTimeout(langBlurTimer);
+        langBlurTimer = setTimeout(function () { langDropdown.classList.remove('motion-blur'); }, 220);
+        langDropdown.classList.toggle('is-open', open);
+        langBtn.setAttribute('aria-expanded', String(open));
+      }
+      langBtn.addEventListener('pointerdown', function () { langBtn.classList.add('pressed'); });
+      window.addEventListener('pointerup', function () { langBtn.classList.remove('pressed'); });
       langBtn.addEventListener('click', function (e) {
         e.stopPropagation();
-        const isHidden = langDropdown.classList.toggle('hidden');
-        langBtn.setAttribute('aria-expanded', String(!isHidden));
+        setLangOpen(!langDropdown.classList.contains('is-open'));
       });
       langDropdown.querySelectorAll('.lang-option').forEach(function (opt) {
         opt.addEventListener('click', function () {
           currentLang.textContent = opt.getAttribute('data-lang');
           langDropdown.querySelectorAll('.lang-option').forEach(function (o) { o.classList.remove('selected'); });
           opt.classList.add('selected');
-          langDropdown.classList.add('hidden');
-          langBtn.setAttribute('aria-expanded', 'false');
+          setLangOpen(false);
         });
       });
 
@@ -2694,8 +3170,7 @@
          ----------------------------------------------------------------------- */
       document.addEventListener('click', function (e) {
         if (!langWrapper.contains(e.target)) {
-          langDropdown.classList.add('hidden');
-          langBtn.setAttribute('aria-expanded', 'false');
+          setLangOpen(false);
         }
         if (!searchPillWrap.contains(e.target)) {
           searchDropdown.classList.add('hidden');
@@ -2704,7 +3179,7 @@
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
           closeModal();
-          langDropdown.classList.add('hidden');
+          setLangOpen(false);
           searchDropdown.classList.add('hidden');
         }
       });
